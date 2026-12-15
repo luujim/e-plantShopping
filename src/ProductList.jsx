@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import './ProductList.css'
 import CartItem from './CartItem';
+import { useDispatch, useSelector } from 'react-redux';
+import { addItem } from './CartSlice';
+
 function ProductList({ onHomeClick }) {
     const [showCart, setShowCart] = useState(false);
     const [showPlants, setShowPlants] = useState(false); // State to control the visibility of the About Us page
+    const [addedToCart, setAddedToCart] = useState({});
+    const dispatch = useDispatch();
+
 
     const plantsArray = [
         {
@@ -252,6 +258,18 @@ function ProductList({ onHomeClick }) {
         e.preventDefault();
         setShowCart(false);
     };
+
+    const handleAddToCart = (plant) => {
+
+        dispatch(addItem(plant)); //// Dispatch the action to add the product to the cart
+    
+        setAddedToCart((previous) => ({ //update the local state to reflect that the product has been added
+            ...previous, //preserves existing properties instead of overwriting a product that was already added
+            [plant.name]: true //set the current product's name as a key with value 'true' to mark it as added
+        }));
+    
+    };
+
     return (
         <div>
             <div className="navbar" style={styleObj}>
@@ -274,6 +292,57 @@ function ProductList({ onHomeClick }) {
             </div>
             {!showCart ? (
                 <div className="product-grid">
+
+                    {plantsArray.map((categoryGroup) => ( //loop through each category
+
+                        <section key={categoryGroup.category} style={{ width: '100%' }}> 
+                            {/*key helps identify elements among others*/}
+
+                            <div className="plantname_heading">
+                                <h2 className="plant_heading">
+                                    {categoryGroup.category} {/*Display the caregory name */}
+                                </h2>
+                            </div>
+
+                            <div className="product-list"> {/* Container for the list of plant cards */}
+                                {categoryGroup.plants.map((plant) => ( //loop through each plant in each category
+
+                                    <div className="product-card" key={plant.name}> {/*Unique key for each plant card */}
+                                        <div className="product-title">
+                                            {plant.name}
+                                        </div>
+
+                                        <img
+                                            className="product-image"
+                                            src={plant.image} //display plant image
+                                            alt={plant.name} //alt text for accessibility
+                                        />
+
+                                        <div className="product-description">
+                                            {plant.description}{/* Display plant description */}
+                                        </div>
+
+                                        <div className="product-price">
+                                            {plant.cost} {/* Display plant cost */}
+                                        </div>
+
+                                        <button className="product-button"
+                                            onClick={() => handleAddToCart(plant)} // Handle adding plant to cart
+                                        >
+                                            {addedToCart[plant.name] ? 'Added to Cart' : 'Add to Cart'}
+                                        </button>
+
+                                    </div>
+
+                                ))}
+
+                            </div>
+
+                        </section>
+
+                    ))}
+
+                    
 
 
                 </div>
